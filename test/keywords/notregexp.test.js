@@ -149,6 +149,29 @@ describe("Koncorde.keyword.notregexp", () => {
 
       should(result).eql([id]);
     });
+
+    it("should match an array of strings if none of them matches", () => {
+      const id = koncorde.register({ not: { regexp: { tags: "^foo" } } });
+
+      should(koncorde.test({ tags: ["bar", "qux"] })).eql([id]);
+      should(koncorde.test({ tags: [] })).eql([id]);
+      should(koncorde.test({ tags: ["bar", "foobar"] }))
+        .be.an.Array()
+        .and.be.empty();
+    });
+
+    it("should not match the objects of an array if one of their fields matches", () => {
+      const id = koncorde.register({
+        not: { regexp: { "groups.path": "^site-a(\\.|$)" } },
+      });
+
+      should(koncorde.test({ groups: [{ path: "other" }] })).eql([id]);
+      should(
+        koncorde.test({ groups: [{ path: "other" }, { path: "site-a.zone" }] }),
+      )
+        .be.an.Array()
+        .and.be.empty();
+    });
   });
 
   describe("#removal", () => {

@@ -13,6 +13,24 @@ the available terms. Terms allow you to express a predicate to apply on a data s
 Koncorde will execute the registered callback. One term can constitute a filter on its own or be combined
 with other terms in the same filter using the [operands](/core/1/guides/cookbooks/realtime-api/operands).
 
+## Fields of the objects of an array
+
+Like in Elasticsearch, the fields of the objects held by an array are also available under the path of the array, as
+an array of their values. Given this document:
+
+```js
+{
+  groups: [
+    { path: 'site-a', tags: ['north'] },
+    { path: 'site-a.zone-1', tags: ['south', 'west'] }
+  ]
+}
+```
+
+Filters can test `groups.path`, which holds `['site-a', 'site-a.zone-1']`, and `groups.tags`, which holds
+`['north', 'south', 'west']`. They can be used with the terms accepting arrays: [exists](#exists) with the array
+value syntax, and [regexp](#regexp).
+
 ## equals
 
 Matches attributes using strict equality.  
@@ -868,6 +886,30 @@ The following filter validates the first document:
       value: '^g\w+',
       flags: 'i'
     }
+  }
+}
+```
+
+### Arrays of strings
+
+An array matches a `regexp` filter if one of its strings does, and a `not regexp` filter if none of them does.
+Combined with the [fields of the objects of an array](#fields-of-the-objects-of-an-array), this tests path prefixes.
+Given the following document:
+
+```js
+{
+  asset: {
+    groups: [{ path: 'site-a.zone-1' }, { path: 'other' }]
+  }
+}
+```
+
+This filter matches the documents of the group `site-a` and of its subgroups:
+
+```js
+{
+  regexp: {
+    'asset.groups.path': '^site-a(\\.|$)'
   }
 }
 ```

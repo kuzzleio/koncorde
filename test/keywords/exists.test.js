@@ -325,6 +325,19 @@ describe("Koncorde.keyword.exists", () => {
 
       should(matches).be.an.Array().and.empty();
     });
+
+    it("should match a value of a field of the objects of an array", () => {
+      const id = koncorde.register({ exists: 'groups.path["site-a.zone-1"]' });
+
+      should(
+        koncorde.test({
+          groups: [{ path: "site-a" }, { path: "site-a.zone-1" }],
+        }),
+      ).eql([id]);
+      should(koncorde.test({ groups: [{ path: "site-a" }] }))
+        .be.an.Array()
+        .and.be.empty();
+    });
   });
 
   describe("#removal", () => {

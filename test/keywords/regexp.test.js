@@ -344,6 +344,47 @@ describe("Koncorde.keyword.regexp", () => {
 
       should(result).eql([id]);
     });
+
+    it("should match an array of strings if one of them matches", () => {
+      const id = koncorde.register({ regexp: { tags: "^foo" } });
+
+      should(koncorde.test({ tags: ["bar", 42, "foobar"] })).eql([id]);
+      should(koncorde.test({ tags: ["bar", "qux"] }))
+        .be.an.Array()
+        .and.be.empty();
+      should(koncorde.test({ tags: [] }))
+        .be.an.Array()
+        .and.be.empty();
+    });
+
+    it("should match a field of the objects of an array, like a path prefix", () => {
+      const subtree = koncorde.register({
+        regexp: { "asset.groups.path": "^site-a(\\.|$)" },
+      });
+      const exact = koncorde.register({
+        regexp: { "asset.groups.path": "^site-a\\.zone-1$" },
+      });
+
+      const groups = (...paths) => ({
+        asset: { groups: paths.map((path) => ({ path, date: 1 })) },
+      });
+
+      should(koncorde.test(groups("other", "site-a.zone-1")).sort()).eql(
+        [subtree, exact].sort(),
+      );
+      should(koncorde.test(groups("site-a"))).eql([subtree]);
+      should(koncorde.test(groups("site-ab", "other.site-a")))
+        .be.an.Array()
+        .and.be.empty();
+    });
+
+    it("should match the objects of nested arrays", () => {
+      const id = koncorde.register({ regexp: { "a.b.c": "^x" } });
+
+      should(
+        koncorde.test({ a: [{ b: [{ c: "y" }] }, { b: [{ c: "xyz" }] }] }),
+      ).eql([id]);
+    });
   });
 
   describe("#removal", () => {
