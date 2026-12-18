@@ -263,6 +263,31 @@ describe("Koncorde API", () => {
       ).be.true();
     });
 
+    it("should list the fields of the objects of an array under its path", () => {
+      const stub = sinon.stub(defaultEngine, "match");
+
+      koncorde.register({});
+      koncorde.test({
+        groups: [
+          { path: "a", tags: ["x", "y"], meta: { level: 1 } },
+          "not an object",
+          { path: "a.b", tags: ["z"], meta: { level: 2 } },
+        ],
+      });
+
+      should(stub.firstCall.args[0]).eql({
+        groups: [
+          { path: "a", tags: ["x", "y"], meta: { level: 1 } },
+          "not an object",
+          { path: "a.b", tags: ["z"], meta: { level: 2 } },
+        ],
+        "groups.path": ["a", "a.b"],
+        "groups.tags": ["x", "y", "z"],
+        "groups.meta": [{ level: 1 }, { level: 2 }],
+        "groups.meta.level": [1, 2],
+      });
+    });
+
     it("should behave correctly on complex filters", () => {
       const id = koncorde.register({
         and: [
