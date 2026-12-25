@@ -73,6 +73,15 @@ describe("koncorde.operands.and", () => {
   });
 
   describe("#matching", () => {
+    it("should match an array that contains one value but not another", () => {
+      const id = koncorde.register({
+        and: [{ exists: 'tags["foo"]' }, { not: { exists: 'tags["bar"]' } }],
+      });
+
+      should(koncorde.test({ tags: ["foo"] })).eql([id]);
+      should(koncorde.test({ tags: ["foo", "bar"] })).eql([]);
+    });
+
     it("should match a document with multiple AND conditions", () => {
       const filters = {
         and: [

@@ -30,7 +30,7 @@ describe("api/koncorde/transform/canonical", () => {
         [{ equals: { foo: "bar" }, not: false }],
         [
           { equals: { foo: "bar" }, not: false },
-          { exists: { path: "foo", array: true, value: "bar" }, not: true },
+          { exists: { path: "foo", array: false, value: null }, not: true },
           { exists: "anotherField", not: false },
         ],
       ]);
@@ -68,7 +68,7 @@ describe("api/koncorde/transform/canonical", () => {
       const filtered = canonical._removeImpossiblePredicates([
         [{ equals: { foo: "bar" }, not: false }],
         [
-          { exists: { path: "foo", array: true, value: 42 }, not: true },
+          { exists: { path: "foo", array: false, value: null }, not: true },
           { exists: { path: "foo", array: false, value: null }, not: false },
           { exists: "anotherField", not: false },
         ],
@@ -239,7 +239,27 @@ describe("api/koncorde/transform/canonical", () => {
         ],
         [
           { exists: { path: "bar", array: false, value: null }, not: false },
-          { exists: { path: "bar", array: true, value: "qux" }, not: true },
+          { exists: { path: "bar", array: false, value: null }, not: true },
+        ],
+      ]);
+
+      should(filtered).eql([[{ nothing: true }]]);
+    });
+
+    it("foo exists && foo does not contain A", () => {
+      const ands = [
+        { exists: { path: "foo", array: false, value: null }, not: false },
+        { exists: { path: "foo", array: true, value: "bar" }, not: true },
+      ];
+
+      should(canonical._removeImpossiblePredicates([ands])).eql([ands]);
+    });
+
+    it("foo contains A && foo does not contain A", () => {
+      const filtered = canonical._removeImpossiblePredicates([
+        [
+          { exists: { path: "foo", array: true, value: "bar" }, not: false },
+          { exists: { path: "foo", array: true, value: "bar" }, not: true },
         ],
       ]);
 

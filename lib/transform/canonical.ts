@@ -314,7 +314,9 @@ export class Canonical {
             operator = prop;
 
             if (operator === "exists") {
-              field = sub[prop].path;
+              const { array, path, value: arrayValue } = sub[prop];
+              // a missing array value does not mean that the field is missing
+              field = array ? JSON.stringify([path, arrayValue]) : path;
             } else {
               field = Object.keys(sub[prop])[0];
             }
@@ -360,9 +362,11 @@ export class Canonical {
             break;
           }
         } else if (operator === "exists" && sub.not === false) {
+          const path = sub.exists.path;
+          operators.exists[path] = true;
           operators.exists[field] = true;
 
-          if (operators.notexists[field]) {
+          if (operators.notexists[path] || operators.notexists[field]) {
             skip = true;
             break;
           }
